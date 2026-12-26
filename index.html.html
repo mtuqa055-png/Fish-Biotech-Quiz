@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fish Biotech Quiz</title>
+<meta name="claude:search" content="A shuffled practice quiz on fish biology, reproduction and spawning. Pick multiple choice or true/false answers, check them one by one or at the end, and retry the ones you missed.">
+<style>
+:root{--bg:#f2f7f8;--card:#fff;--ink:#132a33;--mut:#5a717a;--line:#cfdde1;--acc:#0b7285;--onacc:#fff;--ok:#e3f5e6;--okl:#2b8a3e;--no:#fdeaea;--nol:#c92a2a;--warn:#fff4d6}
+@media (prefers-color-scheme:dark){:root{--bg:#0e1a1f;--card:#16272e;--ink:#e6f1f3;--mut:#94adb5;--line:#2b434c;--acc:#4dc4d9;--onacc:#06232a;--ok:#163a24;--okl:#69db7c;--no:#43201f;--nol:#ff8787;--warn:#3d3318}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
+main{max-width:640px;margin:0 auto;padding:20px 16px 48px}h1{font-size:1.6rem;margin:0 0 4px}p{margin:8px 0}.mut{color:var(--mut);font-size:.9rem}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin-top:14px}
+button{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:11px 14px;cursor:pointer}
+button:focus-visible{outline:3px solid var(--acc)}.pri{background:var(--acc);color:var(--onacc);border-color:var(--acc);font-weight:600}
+.opt{display:block;width:100%;text-align:left;margin-top:8px}.sel{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc)}
+.ok{background:var(--ok);border-color:var(--okl)}.no{background:var(--no);border-color:var(--nol)}
+.note{background:var(--warn);border-radius:10px;padding:10px 12px;margin-top:12px;font-size:.9rem}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.bar{height:6px;background:var(--line);border-radius:3px;margin-top:8px}.bar i{display:block;height:100%;background:var(--acc);border-radius:3px}
+</style>
+</head>
+<body>
+<main>
+<h1>Fish Biotech Quiz</h1>
+<div id="app"></div>
+</main>
+<script>
+// [question, options, note]. "*" = correct answer, "~" = always listed last
+const M=[
+["Fish are aquatic animals that are characteristic of being:",["Poikilothermic vertebrate","Heterothermic vertebrate","Homeothermic vertebrate","~*Both poikilothermic and heterothermic"]],
+["Fish are aquatic vertebrate animals characterized by the presence of:",["Fins","Gills","Scales","~*Fins, gills and scales"]],
+["Jawless fishes are known as:",["Cyclostomata","Cephalaspidomorphi","Agnatha","~*All answers are correct"]],
+["Jawless fishes may be:",["Freshwater species as lampreys","Marine species as hagfishes","Anadromous species","~*All answers are correct"]],
+["Jawed fishes are known as:",["Chondrichthyes","Osteichthyes","Gnathostomata","~*All answers are correct"]],
+["Cartilaginous fish include:",["Sharks","Rays","Skates","~*Sharks, rays and skates"]],
+["Bony fish include:",["Sarcopterygii","Crossopterygii","Actinopterygii","~*All answers are correct"]],
+["Ray-finned fish include:",["Chondrostei","Holostei","Teleostei","~*All answers are correct"]],
+["There is a gill cover (operculum) on each side of the head in:",["Chondrichthyes","*Teleosts","Jawless fishes","Cyclostomes"]],
+["Rayfins are fish that belong to:",["Sarcopterygii","Agnatha","*Actinopterygii","Elasmobranchii"]],
+["Fertilization is carried out internally in:",["Viviparous fish","Oviparous fish","Ovoviviparous fish","~*Both viviparous and ovoviviparous"]],
+["In which fish does the sperm stimulate the egg to divide without sharing its genetic material, giving all-female offspring?",["Grouper","Sea bass","Wrasse","*Amazon molly"]],
+["Fertilization is external in:",["*Oviparous fish","Viviparous fish","Ovoviviparous fish","~Both viviparous and ovoviviparous"]],
+["In which fish does the fetus depend on yolk as the only food source?",["Oviparous fish","*Ovoviviparous fish","Viviparous fish","~Both ovoviviparous and viviparous"]],
+["The predominant reproductive pattern in fish is:",["*Oviparous","Omnivorous","Ovoviviparous","Viviparous"]],
+["In which pattern does the female lay unfertilized eggs, then the male fertilizes them in water?",["Carnivorous","Omnivorous","*Oviparous","Herbivorous"]],
+["In which fish is the female a mouth brooder?",["*Nile tilapia","Common carp","African catfish","Silver carp"]],
+["Which fish spawn once in their life and then die?",["*Anguillid eels","Rainbow trout","Common carp","Gray mullet"]],
+["Which fish lay eggs several times in their lives, but only once in one spawning season?",["Nile tilapia","New Zealand snapper","*Catfish","Pacific salmon"],"Your file disagrees with itself: page 2 marks Catfish, page 17 marks New Zealand snapper. Catfish is used here, since snapper spawn repeatedly within a season."],
+["Which fish lay eggs successively in one reproductive season?",["*Nile tilapia","Carp","Catfish","Mullet"]],
+["Which female fish does not have an oviduct?",["Sturgeon","*Lamprey","Carp","Mullet"]],
+["The eggs pass from the ovary cavity to the body cavity and outward in:",["*Salmon","Trout","Sharks","Catfish"],"Your file disagrees with itself: page 2 marks Salmon, page 18 marks Sharks. Salmon is used here. Trout are salmonids too, so ask your lecturer about this one."],
+["Which fish spawn once in their life and then die?",["Mullet","Trout","*Pacific salmon","Carp"]],
+["Which aquatic chordates represent almost 50% of living vertebrates?",["Aquatic reptiles","Aquatic mammals","Amphibia","*Pisces"]],
+["The term Pisces means:",["*Fishes","Crustaceans","Mollusks","Whales"]],
+["Which of the following has no economic value?",["Lampreys","Hagfishes","Clams","~*Both lampreys and hagfishes"],"The marked answer clashes with true/false no. 17 in your file, which marks 'Jawless fish are without economic value' as false. Hagfish and lampreys are in fact harvested in some places."],
+["Which fish are characterized by the absence of a gill cover?",["Sharks","Skates","Rays","~*Sharks, skates and rays"]],
+["Examples of freshwater fish:",["Tilapia","Catfish","Carp","~*Tilapia, catfish and carp"]],
+["Examples of marine fish:",["Sea bream","Sea bass","Grouper","~*Sea bream, sea bass and grouper"]],
+["Fish that live in fresh water and migrate to salt water to spawn are:",["*Catadromous","Endemic","Anadromous","Detritivorous"]],
+["Fish that live in sea water and migrate to fresh water to spawn are:",["Endemic","Detritivorous","*Anadromous","Catadromous"]],
+["Which fish lives in fresh water and migrates to salt water to spawn?",["Atlantic salmon","*Anguillid eel","Hagfish","Catfish"]],
+["Which fish lives in sea water and migrates to fresh water to spawn?",["Catfish","Hagfish","Anguillid eel","*Atlantic salmon"]],
+["According to feeding habits, fish are divided into:",["Herbivores","Carnivores","Omnivores","~*All answers are correct"]],
+["Herbivorous fish are characterized by:",["Constituting about 26% of all fish","A long gastrointestinal tract","An extensively convoluted intestine","~*All answers are correct"]],
+["Carnivorous fish are characterized by:",["Constituting about 12.5% of all fish","A short gastrointestinal tract","A clear and defined stomach","~*All answers are correct"]],
+["Omnivorous fish are characterized by:",["Constituting about 61.5% of all fish","Feeding on both animal and plant material","A clear and defined stomach","~*The 61.5% share and the mixed diet only"]],
+["Fish can also be classified by feeding habit into:",["Euryphagous","Stenophagous","Monophagous","~*All answers are correct"]],
+["Fish feeding behavior includes:",["Predators","Grazers","Strainers","~*All answers are correct"]],
+["By type of reproduction, fish are divided into:",["Gonochoristic","Hermaphroditic","Parthenogenetic","~*All answers are correct"]],
+["Hermaphroditic fish could be:",["Sequential","Simultaneous","Protogynous or protandrous","~*All answers are correct"]],
+["The predominant type of reproduction is:",["*Gonochorism","Hermaphroditism","Parthenogenesis","~All answers are correct"]],
+["Fish that start life as males and after one or more breeding seasons turn into females are:",["Protogynous hermaphrodites","True hermaphrodites","*Protandrous hermaphrodites","~All answers are correct"]],
+["Fish that start life as females and after one or more breeding seasons turn into males are:",["*Protogynous hermaphrodites","True hermaphrodites","Protandrous hermaphrodites","~All answers are correct"]],
+["Fish that start as females and become males before reproductive maturity are known as:",["Protogynous hermaphrodites","Juvenile hermaphrodites","Protandrous hermaphrodites","~*Both protogynous and juvenile hermaphrodites"]],
+["Fish that start as males and become females before reproductive maturity are known as:",["Protogynous hermaphrodites","*Protandrous hermaphrodites","Gonochoristic fish","~Both protandrous and gonochoristic"]],
+["As the indifferent gonad develops into an ovary or testis, which differentiation takes place?",["Anatomical differentiation","Cytological differentiation","Germ-somatic cell development","~*All answers are correct"]],
+["By pattern of reproduction, fish are divided into:",["Viviparous","Ovoviviparous","Oviparous","~*All answers are correct"]],
+["The prevailing reproductive pattern in fish is:",["Viviparous fish","Ovoviviparous fish","*Oviparous fish","Omnivorous fish"]],
+["The group of fish that reproduce once in a lifetime is known as:",["Semelparous","Synchrony","Iteroparous","~*Both semelparous and synchrony"]],
+["Fish that spawn more than once in life but only once per season are:",["Semelparous","Group synchrony","Iteroparous","~*Both group synchrony and iteroparous"]],
+["Fish that spawn consecutive times per season are known as:",["Asynchrony","Multiple group synchrony","Metachrone","~*All answers are correct"]],
+["The embryo depends on egg yolk for food in:",["Oviparous fish","Ovoviviparous fish","Viviparous fish","~*Both oviparous and ovoviviparous"]],
+["The embryo depends on maternal nutrients for food in:",["Oviparous fish","Ovoviviparous fish","*Viviparous fish","~Both oviparous and ovoviviparous"]],
+["If the oviduct does not merge with the ovarian capsule, it is known as:",["*Gymnovarian condition","Cystovarian condition","Shell gland","~Both gymnovarian and cystovarian"]],
+["Merging of the oviduct with the ovary capsule is known as:",["Gymnovarian condition","*Cystovarian condition","Shell gland","~Both gymnovarian and cystovarian"]],
+["Pregnancy in viviparous and ovoviviparous teleosts may be:",["Follicular gestation","Intra-ovarian gestation","Intra-uterine gestation","~*All answers are correct"]],
+["The vitellogenic oocyte is surrounded by two basic layers of cells:",["Outer theca cell layer","Inner granulosa cell layer","Acellular zona radiata layer","~*Theca and granulosa layers"]],
+["The egg membrane (chorion) layers, from inside to outside, are:",["*Zona radiata, granulosa, theca","Theca, granulosa, zona radiata","Granulosa, theca, zona radiata","Granulosa, zona radiata, theca"]],
+["Phases of oocyte development in female fish include:",["Primary growth (pre-vitellogenesis)","Secondary growth (vitellogenesis)","Maturational phase","~*All answers are correct"]],
+["The oocyte maturational phase is characterized by:",["Germinal vesicle migration to the animal pole","Massive coalescence of yolk granules","Germinal vesicle breakdown","~*All answers are correct"]],
+["Oocyte growth and maturation is controlled by:",["FSH","LH","Maturation-inducing hormone (MIH)","~*All answers are correct"]],
+["Synthesis of vitellogenin in fish liver is controlled by:",["17β-estradiol","FSH","LH","~*Both 17β-estradiol and FSH"]],
+["Environmental factors that motivate female fish to reproduce include:",["Water temperature","Photoperiod","Water column","~*All answers are correct"]],
+["The interstitial compartment of the teleost testis is composed of:",["Steroid-producing Leydig cells","Supportive Sertoli cells","Peritubular myoid cells","~*All answers are correct"],"Check this with your lecturer. Sertoli cells are normally placed in the germinative compartment, inside the lobule, not in the interstitium."],
+["The germinative compartment of the teleost testis holds:",["Germinal epithelium","Germ cells","Spermatocytes","~*All answers are correct"]],
+["The lobular testis type in teleosts is characterized by:",["Being the unrestricted testis type","Spermatogonia spread along the testicular lobule","A central testicular lumen","~*All answers are correct"]],
+["The tubular testis type in teleosts is characterized by:",["Being the restricted testis type","Spermatogonia confined to the anterior end of the tubule","Absence of a testicular lumen","~*All answers are correct"]],
+["Testicular germ cells that undergo mitosis are:",["*Spermatogonia","Spermatocytes","Spermatids","~Both spermatogonia and spermatocytes"]],
+["Testicular germ cells that undergo meiosis are:",["Spermatogonia","Primary spermatocytes","Secondary spermatocytes","~*Primary and secondary spermatocytes"]],
+["Testicular germ cells that undergo metamorphosis are:",["Spermatogonia","*Spermatids","Spermatocytes","~Both spermatids and spermatocytes"]],
+["Testicular germ cells that undergo spermiogenesis are:",["Spermatogonia","*Spermatids","Spermatocytes","~Both spermatids and spermatocytes"]],
+["Spermiogenesis transforms germ cells into:",["Diploid spermatocytes","Haploid spermatids","Haploid spermatocytes","*Spermatozoa"]],
+["Stem cell self-renewal depends on:",["17β-estradiol","11-ketotestosterone","17α,20β-progesterone","~*All answers are correct"],"Check this with your lecturer. Research usually links self-renewal to estradiol, with 11-ketotestosterone and the progestin driving later stages."],
+["In mitotic divisions of spermatogonia within a cyst, the daughter cells:",["Are interconnected by cytoplasmic bridges","Form a clone of spermatogonia","Form a cluster at the same developmental stage","~*All answers are correct"]],
+["The tubular type of testis exists in:",["Atlantic salmon","*Killifish","Grouper","Sea bass"]],
+["The lobular type of testis exists in:",["Tilapia","Sea bream","Killifish","~*Both tilapia and sea bream"]],
+["Spermatogenesis can be divided into:",["Mitotic proliferation and differentiation of spermatogonia","Meiotic division of spermatocytes into spermatids","Spermiogenesis into spermatozoa","~*All answers are correct"]],
+["Spermatogenesis is hormonally controlled by:",["11-ketotestosterone","17β-estradiol","17α,20β-dihydroxy-pregn-4-en-3-one","~*All answers are correct"]],
+["Which somatic cells produce hormones that regulate spermatogenesis?",["Myoid cells","Leydig cells","Sertoli cells","~*Both Leydig and Sertoli cells"]],
+["Which pituitary hormones stimulate Sertoli and Leydig cells to build sex steroids?",["FSH","LH","GnRH","~*Both FSH and LH"]],
+["External environmental factors stimulate the brain to signal the hypothalamus, leading to secretion of:",["*GnRH","LH","FSH","~Both LH and FSH"]],
+["Benefits of artificially induced spawning include:",["Getting live gametes outside the natural season","Synchronizing groups to spawn at set times","Eliminating excess death of gametes before ovulation","~*All answers are correct"]],
+["Some valuable species cannot spawn spontaneously in captivity due to:",["Culture far from their natural environment","Absence of the pre-ovulatory LH surge","General stress of captivity","~*All answers are correct"]],
+["An economical spawning method is putting broodstock in the right environment at the right time, as in:",["Tilapia","Common carp","Silver carp","~*Both tilapia and common carp"]],
+["Tilapia can be divided into:",["Substrate brooders","Maternal mouth brooders","Bi-parental mouth brooders","~*All answers are correct"]],
+["The most economic tilapia species for aquaculture are:",["Nile tilapia","Tilapia aurea","Tilapia zilli","~*Both Nile tilapia and T. aurea"]],
+["Natural spawning is used for Nile tilapia due to:",["Its lower fecundity","Ease of spawning in captivity","Difficulty spawning in captivity","~*Lower fecundity and easy captive spawning"]],
+["Which ponds are suitable for spawning Nile tilapia?",["Earthen ponds","Concrete ponds","Fiberglass ponds","~*All answers are correct"]],
+["The optimal sex ratio for reproducing Nile tilapia is:",["3 males : 1 female","*1 male : 3 females","1 female : 3 males"]],
+["Mouth incubation of eggs and fry in female tilapia can be shortened so the mother spawns again within:",["*10 days","20–21 days","21–28 days","~All answers are false"]],
+["Farmers prefer all-male tilapia culture in order to:",["Prevent continuous reproduction","Avoid overcrowding in ponds","Use the higher growth rate of males","~*All answers are correct"]],
+["Mixed-sex tilapia culture results in:",["Small harvest weight","Mixed sizes at harvest","Uniform size at harvest","~*Small weight and mixed sizes"]],
+["All-male tilapia culture results in:",["Large harvest weight","Small harvest weight","Uniform size at harvest","~*Large weight and uniform size"]],
+["An all-male tilapia population can be produced by:",["Visual selection","Hybridization","Sex reversal","~*All answers are correct"]],
+["Producing all-male tilapia by visual selection:",["Exposes fingerlings to stress","Has a high mortality rate","Requires great effort for large populations","~*All answers are correct"]],
+["The most common method of sex reversal is:",["Hybridization","*Hormonal sex reversal","Genetic manipulation","~All answers are correct"]],
+["Crossing a pure female Nile tilapia with a pure male Tilapia aurea gives:",["*All males","All females","50% males, 50% females","~All answers are correct"]],
+["Crossing a pure female Mozambique tilapia with a pure male hornorum tilapia gives:",["*All males","All females","50% males, 50% females","~All answers are correct"]],
+["Right after hatching, fish sex can be reversed by:",["Feeding fry a diet containing the steroid","Immersing fry in water containing the steroid","Injecting fry with the steroid","~*Both feeding and immersion"]],
+["Major factors in the success of hormonal sex reversal are:",["Hormone dose","Feeding time","Start and end date of treatment","~*All answers are correct"]],
+["To produce all-male tilapia, fry must be fed a diet containing:",["17α-methyltestosterone","Synthetic androgen","17β-estradiol","~*17α-methyltestosterone or a synthetic androgen"]],
+["Tilapia breeders prefer to culture:",["*All-male populations","All-female populations","Mixed-sex populations","~All answers are false"]],
+["Salmon breeders prefer to culture:",["All-male populations","*All-female populations","Mixed-sex populations","~All answers are false"]],
+["The 17α-methyltestosterone dose for producing all-male tilapia is:",["*60 mg/kg diet","60 mg/kg fish","20 mg/kg diet","~All answers are false"]],
+["YY super-males are considered the best way to get all-male tilapia because the method:",["Is safe","Guarantees 100% males","Avoids using hormone","~*All answers are correct"]],
+["The most complex method for producing all-male tilapia is:",["Hybridization","*Producing YY super-males","Hormonal treatment","Visual selection"]],
+["In artificial spawning, large fish are anesthetized with MS-222 to:",["Avoid stress","Facilitate stripping of gametes","Facilitate handling","~*All answers are correct"]],
+["Which can accelerate the response of induced spawning?",["FSH","*Dopamine antagonist","Dopamine","17β-estradiol"]],
+["Which can be used to induce spawning in captivity?",["GnRH","Pituitary extract","hCG","~*All answers are correct"]],
+["Before stripping gametes, injected fish are washed and dried to:",["Avoid contact of sperm with water","Avoid death of gametes","Avoid contact of sperm with anesthetic","~*All answers are correct"]],
+["Eggs of some carps are treated with tannin solution upon fertilization to:",["Avoid death of gametes","Extend the life of gametes","*Remove the adhesive substance of eggs","~All answers are correct"]],
+["A female common carp needs 4 mg of dry pituitary gland per kg as:",["A preliminary dose","A decisive dose","*A spawning-inducing dose","~Both a preliminary and a spawning-inducing dose"]],
+["The most important environmental factors affecting fish reproduction are:",["Photoperiod","Water temperature","Water column","~*All answers are correct"]],
+["Which are key environmental factors affecting fish reproduction?",["Water temperature","Photoperiod","Salinity","~*All answers are correct"]],
+["Appropriate environmental factors stimulate the hypothalamus to secrete:",["*GnRH","Dopamine","Dopamine antagonist","Gonadotropins"]],
+["Inappropriate environmental factors stimulate the hypothalamus to secrete:",["GnRH","*Dopamine","Dopamine antagonist","Gonadotropins"]],
+["The hypothalamus stimulates the pituitary gland to secrete:",["GnRH","Dopamine","LHRH","*Gonadotropins"]],
+["Pituitary gonadotropic hormones include:",["GnRH","FSH","LH","~*Both FSH and LH"]],
+["Pituitary gonadotropins stimulate fish gonads to secrete:",["Estrogen","Androgen","Progestin","*Sex steroid hormones"]],
+["Negative feedback of gonad steroids inhibits secretion of:",["*Pituitary gonadotropins","Androgen","Estrogen","Dopamine"]],
+["In appropriate environmental conditions the brain sends ______ to the hypothalamus.",["Stimulants","*Neurotransmitter signals","Environmental stimuli","Inhibitors"]],
+["Which are pituitary gonadotropins?",["hCG","PMSG","MIS","*GtH I and GtH II"]],
+["Spawning can be induced in fish by treatment with:",["PMSG","*Prostaglandins","Estrogen","Androgens"]],
+["Which of these treatments can induce spawning in fish?",["PMSG","*17α,20β-DP","Estrogen","Androgens"]],
+["Spawning can be induced in catfish by treatment with:",["PMSG","Cortisone","Cortisol","~*Both cortisone and cortisol"]],
+["Spawning can be induced in fish using:",["Dopamine","Dopamine agonist","*Dopamine antagonist","Catecholamine"]],
+["Which compound can induce spawning in fish?",["GRIF","PMSG","*Pimozide","Apomorphine"]],
+["Spawning can be induced in catfish using:",["Clomiphene","Tamoxifen","Antiestrogens","~*All answers are correct"]],
+["LHRHa is superior to natural LHRH in:",["Higher biological activity (over 35–50)","Longer half-life","Having different structural forms","~*All answers are correct"]],
+["The two main sources of gonadotropic hormones are:",["*Pituitary and placenta","Hypothalamus and brain","Placenta and hypothalamus","Pituitary and brain"]],
+["Placental gonadotropic hormones are:",["hCG","FSH and LH","*hCG and PMSG","PMSG"]],
+["Which gonadotropin can induce spawning in fish?",["*hCG","11-KT","AMH","PMSG"]],
+["hCG induces final maturation and spawning because its activity is:",["FSH-like","*LH-like","FSH/LH-like","GRIF-like"]],
+["PMSG cannot induce final maturation and spawning because its activity is:",["*FSH-like","LH-like","FSH/LH-like","GRIF-like"]],
+["Traditional hypophysation includes injection with:",["Partially purified gonadotropin","Aqueous fresh pituitary extract","Aqueous dried pituitary extract","~*All answers are correct"]],
+["Hormonal treatments for induced spawning can be given as:",["Intramuscular injection","Intraperitoneal injection","Implant","~*All answers are correct"]],
+["Ripening time (latency period) is inversely proportional to:",["*Water temperature","Water salinity","Photoperiod","Water pH"]]];
+// true/false: [statement, isTrue, correction or note]
+const T=[
+["Herbivores account for 62% of all fish, while carnivores account for 21.5%.",0,"Herbivores are about 26% and carnivores about 12.5%."],
+["Menhaden filter food from water very efficiently thanks to an advanced gill apparatus.",1],
+["Sex inversion in some species, such as sea bass and wrasse, is a natural phenomenon.",1],
+["The salivary gland secretion of lampreys prevents blood clotting and breaks down host tissue.",1],
+["The germ cells in the gonads support, nourish and regulate the development of somatic cells.",0,"Somatic cells support, nourish and regulate germ cells."],
+["The somatic cells in the gonads produce gametes (eggs and sperm).",0,"Germ cells produce the gametes."],
+["Freshwater fish drink large quantities of water, unlike marine fish.",0,"Marine fish drink a lot; freshwater fish drink very little."],
+["Marine fish produce abundant dilute urine compared to freshwater fish.",0,"Freshwater fish produce abundant dilute urine."],
+["Chloride cells in the gills of marine fish remove excess chloride ions, but in freshwater fish they absorb them.",1],
+["Tilapia are spawned by hormonal induced spawning.",0,"Tilapia are spawned naturally."],
+["Anguilla eels migrate upstream from the sea to the river to spawn.",0,"They migrate downstream, from river to sea."],
+["Atlantic salmon migrate downstream from the river to the sea to spawn.",0,"They migrate upstream, from sea to river."],
+["Both eels and Atlantic salmon mate once in their lives.",1,"Marked true in your file, but some Atlantic salmon survive and spawn again. Check with your lecturer."],
+["In herbivorous fish the stomach is more developed than in carnivorous fish.",0,"Carnivores have the more developed stomach."],
+["Fish are known as warm-blooded vertebrates.",0,"Fish are cold-blooded (poikilothermic)."],
+["The intestine is long and folded in carnivores, and short and less convoluted in herbivores.",0,"It is long and folded in herbivores, short in carnivores."],
+["Jawless fish are without economic value.",0,"They have some economic value. Note that one multiple choice question in your file says the opposite."],
+["Omnivorous fish are the majority of fish in terms of food habit.",1],
+["Cartilaginous fish account for 90% of all known fish.",0,"Bony fish are the large majority."],
+["Female germ cells are called spermatogonia, and male ones oogonia.",0,"Female: oogonia. Male: spermatogonia."],
+["Estrogen is the prevalent male hormone in most fish.",0,"The main male hormone is an androgen, 11-ketotestosterone."],
+["Fish represent about half of the known vertebrates.",1],
+["Nile tilapia and sea catfish are mouth brooders.",1],
+["In herbivores, stomach pH ranges from 2.4 to 3.6, suited to protein digestion.",0,"That acidic stomach describes carnivores."],
+["In oviparous fish, the fetus develops in the womb, connected to the mother through a placenta.",0,"That describes viviparous fish. Oviparous fish lay eggs."]];
+
+const BANK=[
+ ...M.map((q,i)=>({id:i,q:q[0],note:q[2],o:q[1].map(s=>({t:s.replace(/^[~*]+/,""),c:s.slice(0,2).includes("*"),last:s[0]=="~"}))})),
+ ...T.map((q,i)=>({id:M.length+i,tf:1,q:q[0],note:q[2],o:[{t:"True",c:!!q[1]},{t:"False",c:!q[1]}]}))];
+const app=document.getElementById("app"),KEY="fishquiz-v1";
+let S=null;
+const shuf=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const load=()=>{try{return JSON.parse(localStorage.getItem(KEY))}catch(e){return null}};
+function el(tag,cls,text,on){const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;if(on)e.onclick=on;return e}
+function start(ids,exam){
+ const items=shuf(ids).map(id=>{const o=BANK[id].o,idx=o.map((_,i)=>i);
+  const order=BANK[id].tf?idx:[...shuf(idx.filter(i=>!o[i].last)),...idx.filter(i=>o[i].last)];
+  return{id,order,pick:null}});
+ S={items,n:0,exam,done:false};save();draw()}
+function home(){
+ app.replaceChildren(el("p","mut",`${M.length} multiple choice and ${T.length} true/false from your question bank. Questions and choices are reshuffled every round.`));
+ const c=el("div","card");
+ const lab=el("label"),cb=el("input");cb.type="checkbox";lab.append(cb," Exam mode: hide answers until the end");c.append(lab);
+ const all=BANK.map(q=>q.id),mcq=all.slice(0,M.length),tf=all.slice(M.length);
+ [["Quick round: 20 questions",()=>shuf(all).slice(0,20)],["Mock exam: 50 questions",()=>shuf(all).slice(0,50)],["Multiple choice only",()=>mcq],["True / false only",()=>tf],[`Everything (${all.length})`,()=>all]]
+ .forEach(([t,f])=>c.append(el("button","opt",t,()=>start(f(),cb.checked))));
+ const old=load();
+ if(old&&!old.done)c.append(el("button","opt pri",`Resume saved round (question ${old.n+1} of ${old.items.length})`,()=>{S=old;draw()}));
+ app.append(c)}
+const right=it=>it.pick!=null&&BANK[it.id].o[it.pick].c;
+function options(it,reveal,onpick){
+ const q=BANK[it.id];
+ return it.order.map(i=>{const b=el("button","opt",q.o[i].t,onpick&&(()=>onpick(i)));
+  if(reveal){b.disabled=true;if(q.o[i].c){b.classList.add("ok");b.textContent="✓ "+q.o[i].t}else if(it.pick===i){b.classList.add("no");b.textContent="✗ "+q.o[i].t}}
+  else if(it.pick===i)b.classList.add("sel");
+  return b})}
+function draw(){
+ if(S.done)return results();
+ const it=S.items[S.n],q=BANK[it.id],N=S.items.length,shown=!S.exam&&it.pick!=null;
+ const answered=S.items.filter(x=>x.pick!=null).length;
+ const top=el("p","mut",`Question ${S.n+1} of ${N} · `+(S.exam?`${answered} answered`:`${S.items.filter(right).length} correct`));
+ const bar=el("div","bar"),fill=el("i");fill.style.width=answered/N*100+"%";bar.append(fill);
+ const c=el("div","card");c.append(el("strong",null,(q.tf?"True or false? ":"")+q.q),...options(it,shown,i=>{it.pick=i;save();draw()}));
+ if(shown){if(q.note)c.append(el("div","note",q.note))}
+ const row=el("div","row");
+ if(S.n)row.append(el("button",null,"Back",()=>{S.n--;save();draw()}));
+ if(S.n<N-1)row.append(el("button","pri",it.pick==null?"Skip":"Next",()=>{S.n++;save();draw()}));
+ row.append(el("button",S.n==N-1?"pri":null,"Finish",()=>{S.done=true;save();draw();scrollTo(0,0)}),el("button",null,"Menu",home));
+ app.replaceChildren(top,bar,c,row)}
+function results(){
+ const ok=S.items.filter(right).length,N=S.items.length,missed=S.items.filter(x=>!right(x));
+ const c=el("div","card");c.append(el("h2",null,`${ok} / ${N} (${Math.round(ok/N*100)}%)`));
+ const row=el("div","row");
+ if(missed.length)row.append(el("button","pri",`Retry the ${missed.length} missed`,()=>start(missed.map(x=>x.id),S.exam)));
+ row.append(el("button",null,"Menu",home));c.append(row);
+ app.replaceChildren(c);
+ missed.forEach(it=>{const q=BANK[it.id],d=el("div","card");d.append(el("strong",null,q.q),...options(it,true));
+  if(it.pick==null)d.append(el("p","mut","You skipped this one."));if(q.note)d.append(el("div","note",q.note));app.append(d)})}
+home();
+</script>
+</body>
+</html>
